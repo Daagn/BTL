@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Dự đoán giá nhà Hà Nội chính xác với AI – Linear Regression được huấn luyện từ dữ liệu thực tế." />
+  <title>HouseAI – Dự Đoán Giá Nhà Hà Nội</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- ═══════ HEADER ═══════ -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-icon">🏡</div>
+        <div>
+          <span class="logo-title">Dự đoán giá nhà</span>
+          <span class="logo-sub">Dự đoán giá nhà · Hà Nội</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="#form-section" class="nav-link">Nhập liệu</a>
+        <a href="#result-section" class="nav-link">Kết quả</a>
+        <a href="#chart-section" class="nav-link">Biểu đồ</a>
+      </nav>
+      <button class="burger" id="burger-btn" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- ═══════ HERO ═══════ -->
+  <section class="hero">
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">✦ AI · Linear Regression · Dữ liệu thực Hà Nội</div>
+      <h1 class="hero-title">Dự đoán giá nhà<br /><span class="text-gradient">nhanh – chính xác</span></h1>
+      <p class="hero-desc">
+        Nhập thông tin bất động sản và nhận ngay kết quả dự đoán giá từ
+        mô hình học máy được huấn luyện trên hàng chục nghìn căn nhà tại Hà Nội.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-pill">📊 Linear + Logistic Regression</div>
+        <div class="stat-pill">🏙️ 30+ Quận/Huyện HN</div>
+        <div class="stat-pill">⚡ Kết quả tức thì</div>
+      </div>
+      <a href="#form-section" class="btn-cta">Bắt đầu dự đoán →</a>
+    </div>
+    <div class="hero-illustration">
+      <div class="house-card">
+        <div class="house-icon">🏠</div>
+        <div class="house-price">
+          <span class="house-price-num" id="demo-price">70.31</span>
+          <span class="house-price-unit">triệu/m²</span>
+        </div>
+        <div class="house-tag low-tag">Giá thấp · 0.19%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ HOW IT WORKS ═══════ -->
+  <section class="how-section">
+    <div class="how-inner">
+      <div class="how-step">
+        <div class="how-num">01</div>
+        <div class="how-text">
+          <strong>Nhập thông số</strong>
+          <span>Diện tích, số phòng, số tầng và vị trí</span>
+        </div>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="how-num">02</div>
+        <div class="how-text">
+          <strong>AI phân tích</strong>
+          <span>Model tính toán qua 90 đặc trưng tổ hợp</span>
+        </div>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="how-num">03</div>
+        <div class="how-text">
+          <strong>Nhận kết quả</strong>
+          <span>Giá dự đoán + phân loại + biểu đồ</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ MAIN ═══════ -->
+  <main class="main-wrap">
+
+    <!-- ── FORM ── -->
+    <section id="form-section" class="section">
+      <div class="section-head">
+        <span class="step-tag">BƯỚC 1</span>
+        <h2>Thông tin bất động sản</h2>
+        <p>Điền các thông số để mô hình AI phân tích và dự đoán giá.</p>
+      </div>
+
+      <form id="predict-form" novalidate>
+
+        <!-- Card 1: Thông số cơ bản -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-ico">📐</span>
+            <span>Thông số cơ bản <em class="req-note">* bắt buộc</em></span>
+          </div>
+          <div class="fg-row fg-3">
+
+            <div class="fg" id="fg-dien_tich">
+              <label for="dien_tich">Diện tích <span class="req">*</span></label>
+              <div class="inp-wrap">
+                <input type="number" id="dien_tich" placeholder="60" min="10" max="200" step="1" />
+                <span class="inp-unit">m²</span>
+              </div>
+              <span class="inp-hint">10 – 200 m²</span>
+              <span class="inp-err" id="err-dien_tich"></span>
+            </div>
+
+            <div class="fg" id="fg-so_phong_ngu">
+              <label for="so_phong_ngu">Số phòng ngủ <span class="req">*</span></label>
+              <div class="inp-wrap">
+                <select id="so_phong_ngu">
+                  <option value="1">1 phòng</option>
+                  <option value="2">2 phòng</option>
+                  <option value="3" selected>3 phòng</option>
+                  <option value="4">4 phòng</option>
+                  <option value="5">5 phòng</option>
+                  <option value="6">6 phòng</option>
+                  <option value="7">7 phòng</option>
+                  <option value="8">8+ phòng</option>
+                </select>
+              </div>
+              <span class="inp-err" id="err-so_phong_ngu"></span>
+            </div>
+
+            <div class="fg" id="fg-so_tang">
+              <label for="so_tang">Số tầng <span class="req">*</span></label>
+              <div class="inp-wrap">
+                <select id="so_tang">
+                  <option value="1">1 tầng</option>
+                  <option value="2">2 tầng</option>
+                  <option value="3">3 tầng</option>
+                  <option value="4" selected>4 tầng</option>
+                  <option value="5">5 tầng</option>
+                  <option value="6">6 tầng</option>
+                  <option value="7">7 tầng</option>
+                  <option value="8">8 tầng</option>
+                  <option value="10">10 tầng</option>
+                  <option value="12">12 tầng</option>
+                  <option value="15">15 tầng</option>
+                  <option value="20">20+ tầng</option>
+                </select>
+              </div>
+              <span class="inp-err" id="err-so_tang"></span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Card 2: Loại nhà & Pháp lý -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-ico">🏷️</span>
+            <span>Loại hình & Pháp lý <em class="opt-note">(tuỳ chọn)</em></span>
+          </div>
+          <div class="fg-row fg-2">
+
+            <div class="fg">
+              <label for="loai_hinh">Loại hình nhà ở</label>
+              <div class="inp-wrap">
+                <select id="loai_hinh">
+                  <option value="ngo_hem" selected>Nhà ngõ, hẻm</option>
+                  <option value="mat_pho">Nhà mặt phố, mặt tiền</option>
+                  <option value="biet_thu">Nhà biệt thự</option>
+                  <option value="lien_ke">Nhà phố liền kề</option>
+                  <option value="khong_ro">Không rõ</option>
+                </select>
+              </div>
+              <span class="inp-hint">Loại nhà ảnh hưởng đáng kể đến giá</span>
+            </div>
+
+            <div class="fg">
+              <label for="giay_to">Giấy tờ pháp lý</label>
+              <div class="inp-wrap">
+                <select id="giay_to">
+                  <option value="co_so" selected>Đã có sổ (Sổ đỏ/hồng)</option>
+                  <option value="cho_so">Đang chờ sổ</option>
+                  <option value="giay_khac">Giấy tờ khác</option>
+                  <option value="khong_ro">Không rõ</option>
+                </select>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Card 3: Vị trí -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-ico">📍</span>
+            <span>Vị trí bất động sản <em class="opt-note">(tuỳ chọn)</em></span>
+            <span class="card-tooltip"
+              title="Vị trí là yếu tố quan trọng nhất quyết định giá nhà. Chọn quận/huyện gần nhất.">ⓘ</span>
+          </div>
+          <div class="fg-row fg-2">
+
+            <div class="fg">
+              <label for="quan">Quận nội thành</label>
+              <div class="inp-wrap">
+                <select id="quan">
+                  <option value="avg">-- Không rõ / Trung bình --</option>
+                  <optgroup label="── Quận nội thành ──">
+                    <option value="ba_dinh">Ba Đình</option>
+                    <option value="bac_tu_liem">Bắc Từ Liêm</option>
+                    <option value="cau_giay">Cầu Giấy</option>
+                    <option value="dong_da">Đống Đa</option>
+                    <option value="ha_dong">Hà Đông</option>
+                    <option value="hai_ba_trung">Hai Bà Trưng</option>
+                    <option value="hoang_mai">Hoàng Mai</option>
+                    <option value="hoan_kiem">Hoàn Kiếm</option>
+                    <option value="long_bien">Long Biên</option>
+                    <option value="nam_tu_liem">Nam Từ Liêm</option>
+                    <option value="tay_ho">Tây Hồ</option>
+                    <option value="thanh_xuan">Thanh Xuân</option>
+                  </optgroup>
+                  <optgroup label="── Huyện ngoại thành ──">
+                    <option value="ba_vi">Ba Vì</option>
+                    <option value="chuong_my">Chương Mỹ</option>
+                    <option value="dan_phuong">Đan Phượng</option>
+                    <option value="dong_anh">Đông Anh</option>
+                    <option value="gia_lam">Gia Lâm</option>
+                    <option value="hoai_duc">Hoài Đức</option>
+                    <option value="me_linh">Mê Linh</option>
+                    <option value="my_duc">Mỹ Đức</option>
+                    <option value="phu_xuyen">Phú Xuyên</option>
+                    <option value="phuc_tho">Phúc Thọ</option>
+                    <option value="quoc_oai">Quốc Oai</option>
+                    <option value="soc_son">Sóc Sơn</option>
+                    <option value="son_tay">Sơn Tây</option>
+                    <option value="thanh_oai">Thanh Oai</option>
+                    <option value="thanh_tri">Thanh Trì</option>
+                    <option value="thuong_tin">Thường Tín</option>
+                    <option value="ung_hoa">Ứng Hòa</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            <div class="fg">
+              <label for="huyen">Huyện / Phường</label>
+              <div class="inp-wrap">
+                <select id="huyen">
+                  <option value="avg">-- Không rõ / Trung bình --</option>
+                  <optgroup label="── Phổ biến ──">
+                    <option value="cau_giay_q">Cầu Giấy (Quận)</option>
+                    <option value="dong_da_q">Đống Đa (Quận)</option>
+                    <option value="tay_ho_q">Tây Hồ (Quận)</option>
+                    <option value="ha_dong_q">Hà Đông (Quận)</option>
+                    <option value="thanh_xuan_q">Thanh Xuân (Quận)</option>
+                    <option value="hoang_mai_q">Hoàng Mai (Quận)</option>
+                    <option value="long_bien_q">Long Biên (Quận)</option>
+                    <option value="dong_anh_h">Đông Anh (Huyện)</option>
+                    <option value="gia_lam_h">Gia Lâm (Huyện)</option>
+                    <option value="thanh_tri_h">Thanh Trì (Huyện)</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Card 4: Thời gian -->
+        <div class="card card-compact">
+          <div class="card-head">
+            <span class="card-ico">📅</span>
+            <span>Thời gian tham chiếu <em class="opt-note">(tuỳ chọn)</em></span>
+          </div>
+          <div class="fg-row fg-2">
+            <div class="fg">
+              <label for="nam">Năm</label>
+              <div class="inp-wrap">
+                <select id="nam">
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024" selected>2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg">
+              <label for="thang">Tháng</label>
+              <div class="inp-wrap">
+                <select id="thang">
+                  <option value="1">Tháng 1</option>
+                  <option value="2">Tháng 2</option>
+                  <option value="3">Tháng 3</option>
+                  <option value="4">Tháng 4</option>
+                  <option value="5" selected>Tháng 5</option>
+                  <option value="6">Tháng 6</option>
+                  <option value="7">Tháng 7</option>
+                  <option value="8">Tháng 8</option>
+                  <option value="9">Tháng 9</option>
+                  <option value="10">Tháng 10</option>
+                  <option value="11">Tháng 11</option>
+                  <option value="12">Tháng 12</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview chip -->
+        <div class="preview-chip" id="preview-chip">
+          <span class="preview-ico">🏠</span>
+          <span id="preview-text">Điền thông tin để xem tóm tắt...</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="button" id="btn-reset" class="btn-sec">↺ Đặt lại</button>
+          <button type="submit" id="btn-predict" class="btn-prim">
+            <span class="btn-txt">🔮 Dự đoán ngay</span>
+            <span class="btn-spin hidden"></span>
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ── RESULT ── -->
+    <section id="result-section" class="section hidden">
+      <div class="section-head">
+        <span class="step-tag">BƯỚC 2</span>
+        <h2>Kết quả dự đoán</h2>
+      </div>
+
+      <div id="result-ok" class="hidden">
+        <!-- Main price card -->
+        <div class="result-main">
+          <div class="result-house-anim">🏠</div>
+          <div class="result-label-sm">Giá dự đoán (Linear Regression)</div>
+          <div class="result-price" id="res-price">—</div>
+          <div class="result-unit">triệu đồng / m²</div>
+          <div class="result-total-wrap" id="total-wrap">
+            <span class="result-total-label">Ước tính tổng giá trị căn nhà</span>
+            <span class="result-total" id="res-total">—</span>
+          </div>
+        </div>
+
+        <!-- Meta row -->
+        <div class="result-meta">
+          <div class="meta-box">
+            <div class="meta-ico">🏷️</div>
+            <div class="meta-body">
+              <span class="meta-lbl">Phân loại (Logistic)</span>
+              <span class="meta-val" id="res-cat">—</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-ico">📊</div>
+            <div class="meta-body">
+              <span class="meta-lbl">Xác suất "Giá cao"</span>
+              <div class="proba-wrap">
+                <div class="proba-track">
+                  <div class="proba-fill" id="proba-fill"></div>
+                </div>
+                <span class="meta-val" id="res-proba">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-ico">📐</div>
+            <div class="meta-body">
+              <span class="meta-lbl">Thông số đã nhập</span>
+              <span class="meta-val" id="res-summary">—</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-ico">📍</div>
+            <div class="meta-body">
+              <span class="meta-lbl">Vị trí tham chiếu</span>
+              <span class="meta-val" id="res-location">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confidence indicator -->
+        <div class="confidence-bar-wrap">
+          <span class="conf-label">Tin cậy mô hình</span>
+          <div class="conf-track">
+            <div class="conf-fill" id="conf-fill"></div>
+          </div>
+          <span class="conf-note" id="conf-note">—</span>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+          ⚠️ Kết quả này chỉ mang tính tham khảo. Giá nhà thực tế phụ thuộc vào nhiều yếu tố
+          không được mô hình hóa (hướng nhà, đặc điểm nội thất, thương lượng…).
+        </div>
+      </div>
+
+      <div id="result-err" class="hidden">
+        <div class="err-card">
+          <div class="err-ico">⚠️</div>
+          <h3>Dự đoán thất bại</h3>
+          <p id="res-err-msg">Lỗi không xác định.</p>
+          <ul id="res-err-details"></ul>
+          <button class="btn-sec" onclick="document.getElementById('form-section').scrollIntoView({behavior:'smooth'})">
+            ← Quay lại nhập liệu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHARTS ── -->
+    <section id="chart-section" class="section hidden">
+      <div class="section-head">
+        <span class="step-tag">BƯỚC 3</span>
+        <h2>Phân tích & Lịch sử</h2>
+        <p>Theo dõi và so sánh nhiều lần dự đoán khác nhau.</p>
+      </div>
+
+      <div class="charts-row">
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>📈 Lịch sử dự đoán</h3>
+            <button id="btn-clear" class="btn-ghost">Xoá</button>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-history" aria-label="Biểu đồ lịch sử giá dự đoán"></canvas>
+          </div>
+        </div>
+        <div class="card chart-card chart-card-sm">
+          <div class="chart-head">
+            <h3>🥧 Phân loại</h3>
+          </div>
+          <div class="chart-wrap chart-wrap-sm">
+            <canvas id="chart-cat" aria-label="Biểu đồ phân loại Giá cao / Giá thấp"></canvas>
+          </div>
+          <div class="cat-legend" id="cat-legend">
+            <div class="cat-badge high-badge">Giá cao: <strong id="cnt-high">0</strong></div>
+            <div class="cat-badge low-badge">Giá thấp: <strong id="cnt-low">0</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════ FOOTER ═══════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">🏡 Dự đoán giá Nhà</div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast-wrap"></div>
+
+  <!-- Back to top -->
+  <button id="back-top" class="back-top hidden" aria-label="Lên đầu trang">↑</button>
+
+  <script src="js/script.js"></script>
+</body>
+
+</html>
