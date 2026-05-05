@@ -40,21 +40,16 @@
 
   <!-- ═══════ HERO ═══════ -->
   <section class="hero">
-    <div class="hero-orbs">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
     <div class="hero-content">
-      <div class="hero-badge">✦ AI · Linear Regression · Dữ liệu thực Hà Nội</div>
+      <div class="hero-badge">📊 AI · Linear Regression · Dữ liệu thực Hà Nội</div>
       <h1 class="hero-title">Dự đoán giá nhà<br /><span class="text-gradient">nhanh – chính xác</span></h1>
       <p class="hero-desc">
         Nhập thông tin bất động sản và nhận ngay kết quả dự đoán giá từ
-        mô hình học máy được huấn luyện trên hàng chục nghìn căn nhà tại Hà Nội.
+        mô hình AI được huấn luyện trên 72.000+ căn nhà thực tế tại Hà Nội.
       </p>
       <div class="hero-stats">
-        <div class="stat-pill">📊 Linear + Logistic Regression</div>
-        <div class="stat-pill">🏙️ 30+ Quận/Huyện HN</div>
+        <div class="stat-pill">R² = 0.86</div>
+        <div class="stat-pill">🏙️ 30+ Quận/Huyện</div>
         <div class="stat-pill">⚡ Kết quả tức thì</div>
       </div>
       <a href="#form-section" class="btn-cta">Bắt đầu dự đoán →</a>
@@ -63,10 +58,10 @@
       <div class="house-card">
         <div class="house-icon">🏠</div>
         <div class="house-price">
-          <span class="house-price-num" id="demo-price">70.31</span>
+          <span class="house-price-num" id="demo-price">0.00</span>
           <span class="house-price-unit">triệu/m²</span>
         </div>
-        <div class="house-tag low-tag">Giá thấp · 0.19%</div>
+        <div class="house-tag high-tag" id="demo-tag">Dự đoán AI</div>
       </div>
     </div>
   </section>
@@ -119,6 +114,9 @@
             <span class="card-ico">📐</span>
             <span>Thông số cơ bản <em class="req-note">* bắt buộc</em></span>
           </div>
+
+
+
           <div class="fg-row fg-3">
 
             <div class="fg" id="fg-dien_tich">

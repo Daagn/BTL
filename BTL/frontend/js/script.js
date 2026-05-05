@@ -13,62 +13,62 @@ const API = 'http://localhost:5000';
 /* ── Target Encoding lookup tables (derived from data_processing.py training data) ── */
 const TE = {
   loai_hinh: {
-    ngo_hem:  38.5,   // Nhà ngõ, hẻm  → giá thấp nhất
-    mat_pho:  112.4,  // Nhà mặt phố    → giá cao nhất
-    biet_thu: 85.2,   // Biệt thự
-    lien_ke:  68.7,   // Liền kề
-    khong_ro: 50.0,   // Không rõ → fallback trung bình
+    ngo_hem:  87.91,
+    mat_pho:  106.56,
+    biet_thu: 104.78,
+    lien_ke:  103.31,
+    khong_ro: 82.95,
   },
   giay_to: {
-    co_so:    54.8,   // Đã có sổ
-    cho_so:   47.3,   // Đang chờ sổ
-    giay_khac:42.1,   // Giấy tờ khác
-    khong_ro: 50.0,   // Không rõ
+    co_so:    91.63,
+    cho_so:   66.63,
+    giay_khac: 63.02,
+    khong_ro: 92.57,
   },
   quan: {
-    avg:         50.0,
-    hoan_kiem:  175.2,
-    ba_dinh:    148.6,
-    tay_ho:     130.4,
-    cau_giay:   112.8,
-    dong_da:    108.5,
-    hai_ba_trung:95.3,
-    thanh_xuan:  88.7,
-    nam_tu_liem: 82.4,
-    bac_tu_liem: 75.1,
-    long_bien:   72.6,
-    hoang_mai:   68.3,
-    ha_dong:     63.9,
-    gia_lam:     55.2,
-    thanh_tri:   48.7,
-    dong_anh:    45.3,
-    soc_son:     32.1,
-    me_linh:     36.4,
-    hoai_duc:    52.8,
-    dan_phuong:  42.6,
-    quoc_oai:    38.9,
-    thuong_tin:  35.4,
-    thanh_oai:   33.7,
-    phu_xuyen:   29.8,
-    ung_hoa:     27.4,
-    my_duc:      25.6,
-    ba_vi:       28.3,
-    phuc_tho:    31.5,
-    son_tay:     40.2,
+    avg:         61.12,
+    hoan_kiem:  103.92,
+    ba_dinh:    104.18,
+    tay_ho:     103.11,
+    cau_giay:   107.97,
+    dong_da:    103.14,
+    hai_ba_trung:92.27,
+    thanh_xuan:  95.43,
+    nam_tu_liem: 88.11,
+    bac_tu_liem: 79.7,
+    long_bien:   79.52,
+    hoang_mai:   81.28,
+    ha_dong:     78.16,
+    gia_lam:     58.21,
+    thanh_tri:   61.84,
+    dong_anh:    37.39,
+    soc_son:     22.24,
+    me_linh:     26.47,
+    hoai_duc:    50.57,
+    dan_phuong:  45.93,
+    quoc_oai:    28.93,
+    thuong_tin:  26.1,
+    thanh_oai:   42.11,
+    phu_xuyen:   73.46,
+    ung_hoa:     50.0,
+    my_duc:      27.1,
+    ba_vi:       13.68,
+    phuc_tho:    69.77,
+    son_tay:     20.04,
   },
   huyen: {
-    avg:           50.0,
-    cau_giay_q:   112.8,
-    dong_da_q:    108.5,
-    tay_ho_q:     130.4,
-    ha_dong_q:     63.9,
-    thanh_xuan_q:  88.7,
-    hoang_mai_q:   68.3,
-    long_bien_q:   72.6,
-    dong_anh_h:    45.3,
-    gia_lam_h:     55.2,
-    thanh_tri_h:   48.7,
-  },
+    avg:           68.35,
+    cau_giay_q:   111.54,
+    dong_da_q:    90.14,
+    tay_ho_q:     97.4,
+    ha_dong_q:     43.06,
+    thanh_xuan_q:  101.55,
+    hoang_mai_q:   75.24,
+    long_bien_q:   50.0,
+    dong_anh_h:    50.0,
+    gia_lam_h:     50.0,
+    thanh_tri_h:   50.0,
+  }
 };
 
 /* ── State ── */
@@ -97,10 +97,10 @@ async function checkHealth() {
 
 /* ════════════ PREVIEW CHIP ════════════ */
 function updatePreview() {
-  const dt = document.getElementById('dien_tich').value;
-  const pn = document.getElementById('so_phong_ngu').value;
-  const st = document.getElementById('so_tang').value;
-  const qt = document.getElementById('quan').options[document.getElementById('quan').selectedIndex]?.text;
+  const dt  = document.getElementById('dien_tich').value;
+  const pn  = document.getElementById('so_phong_ngu').value;
+  const st  = document.getElementById('so_tang').value;
+  const qt  = document.getElementById('quan').options[document.getElementById('quan').selectedIndex]?.text;
 
   if (dt && pn && st) {
     const loaiOpt = document.getElementById('loai_hinh').options[document.getElementById('loai_hinh').selectedIndex].text;
@@ -115,6 +115,7 @@ function updatePreview() {
 ['dien_tich','so_phong_ngu','so_tang','loai_hinh','quan'].forEach(id =>
   document.getElementById(id)?.addEventListener('input', updatePreview)
 );
+
 
 /* ════════════ VALIDATION ════════════ */
 function clearErrors() {
@@ -189,10 +190,20 @@ function showResult(data, payload) {
   const qtText = document.getElementById('quan').options[qtIdx]?.text || 'Trung bình';
   document.getElementById('res-location').textContent = qtText === '-- Không rõ / Trung bình --' ? 'Không chỉ định' : qtText;
 
-  // confidence (based on how typical the input is)
-  const conf = Math.min(95, 55 + (1 - Math.abs(proba - 0.5) * 2) * 40);
+  // Độ tin cậy dựa trên xác suất Logistic Regression (proba xa 0.5 -> càng tự tin)
+  let conf = 55 + (Math.abs(proba - 0.5) * 2) * 40; 
+  
+  // Giảm nhẹ độ tin cậy nếu dữ liệu rơi vào vùng hiếm/bất thường
+  if (area < 25 || area > 120) conf -= 12;
+  if (payload.so_phong_ngu > 5) conf -= 8;
+  if (payload.so_tang > 6) conf -= 10;
+
+  // Giới hạn trong khoảng hợp lý 40% - 98%
+  conf = Math.max(40, Math.min(98.5, conf));
+
   document.getElementById('conf-fill').style.width = conf.toFixed(0) + '%';
-  document.getElementById('conf-note').textContent = conf > 75 ? 'Cao' : conf > 55 ? 'Trung bình' : 'Thấp';
+  const confText = conf >= 80 ? 'Cao' : conf >= 60 ? 'Trung bình' : 'Thấp';
+  document.getElementById('conf-note').textContent = `${conf.toFixed(0)}% · ${confText}`;
 
   // show
   document.getElementById('result-err').classList.add('hidden');
@@ -376,12 +387,32 @@ document.addEventListener('DOMContentLoaded', () => {
   updatePreview();
 
   // Animated demo price in hero
-  const demoEl = document.getElementById('demo-price');
-  if (demoEl) {
-    let val = 0, target = 70.31;
-    const step = () => { val = Math.min(val + target / 40, target);
+  const demoEl  = document.getElementById('demo-price');
+  const demoTag = document.getElementById('demo-tag');
+  const demos = [
+    { price: 143.07, label: 'Giá cao · Cầu Giấy',  tag: 'high-tag' },
+    { price: 87.33,  label: 'Giá cao · Đống Đa',   tag: 'high-tag' },
+    { price: 62.99,  label: 'Giá thấp · Đông Anh', tag: 'low-tag'  },
+    { price: 104.18, label: 'Giá cao · Ba Đình',   tag: 'high-tag' },
+  ];
+  let demoIdx = 0;
+  function animateDemoPrice(target, tag, label) {
+    if (!demoEl) return;
+    let val = 0;
+    const step = () => {
+      val = Math.min(val + target / 35, target);
       demoEl.textContent = val.toFixed(2);
-      if (val < target) requestAnimationFrame(step); };
-    setTimeout(step, 600);
+      if (val < target) requestAnimationFrame(step);
+    };
+    step();
+    if (demoTag) {
+      demoTag.className = `house-tag ${tag}`;
+      demoTag.textContent = label;
+    }
   }
+  animateDemoPrice(demos[0].price, demos[0].tag, demos[0].label);
+  setInterval(() => {
+    demoIdx = (demoIdx + 1) % demos.length;
+    animateDemoPrice(demos[demoIdx].price, demos[demoIdx].tag, demos[demoIdx].label);
+  }, 3500);
 });
